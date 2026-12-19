@@ -13,7 +13,7 @@ import { setUserData } from '../redux/userSlice';
 
 
 function Nav() {
-    const { userData, city } = useSelector(state => state.user)
+    const { userData, city, locationStatus } = useSelector(state => state.user)
     const { myShopData } = useSelector(state => state.owner)   // shop lives in the owner slice
     const dispatch = useDispatch()
     const navigate = useNavigate()
@@ -27,6 +27,11 @@ function Nav() {
     const role = userData?.role?.toString().toLowerCase().replace(/[^a-z]/g, "")
     const isOwner = role === "owner" || role === "admin";
     const isUser = role === "user";
+    const locationLabel = city || (locationStatus === "permission-denied"
+        ? "Allow location access"
+        : locationStatus === "loading" || locationStatus === "idle"
+            ? "Locating..."
+            : "Location unavailable")
 
     const cartItems = useSelector(state => state.cart.items);
 
@@ -54,7 +59,7 @@ function Nav() {
                 <div className='w-[90%] h-18 bg-white shadow-xl rounded-lg items-center gap-5 flex fixed top-20 left-[5%] md:hidden'>
                     <div className='flex items-center w-[30%] overflow-hidden gap-2.5 px-2.5 border-r-2 border-gray-400'>
                         <FaLocationDot size={25} className='text-[#ff4d2d]' />
-                        <div className='w-[80%] truncate text-gray-600'>{city || "Locating..."}</div>
+                        <div className='w-[80%] truncate text-gray-600' title={locationLabel}>{locationLabel}</div>
                     </div>
 
                     <div className='w-[80%] flex items-center gap-2.5'>
@@ -75,7 +80,7 @@ function Nav() {
                 <div className='hidden md:flex md:w-[60%] lg:w-[40%] h-18 bg-white shadow-xl rounded-lg items-center gap-5'>
                     <div className='flex items-center w-[30%] overflow-hidden gap-2.5 px-2.5 border-r-2 border-gray-400'>
                         <FaLocationDot size={25} className='text-[#ff4d2d]' />
-                        <div className='w-[80%] truncate text-gray-600'>{city || "Locating..."}</div>
+                        <div className='w-[80%] truncate text-gray-600' title={locationLabel}>{locationLabel}</div>
                     </div>
 
                     <div className='w-[80%] flex items-center gap-2.5'>

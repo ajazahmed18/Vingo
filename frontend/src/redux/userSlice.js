@@ -6,7 +6,8 @@ const userSlice = createSlice({
         userData: null,
         city: null,
         state: null,
-        address:null
+        address: null,
+        locationStatus: "idle"
     },
     reducers: {
         setUserData: (state, action) => {
@@ -20,10 +21,13 @@ const userSlice = createSlice({
         },
         setAddress: (state, action) => {
             state.address = action.payload
+        },
+        setLocationStatus: (state, action) => {
+            state.locationStatus = action.payload
         }
     }
 
 })
 
-export const { setUserData,setCity,setState,setAddress } = userSlice.actions
+export const { setUserData,setCity,setState,setAddress,setLocationStatus } = userSlice.actions
 export default userSlice.reducer
