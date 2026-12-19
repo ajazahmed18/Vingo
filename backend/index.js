@@ -23,11 +23,19 @@ const app = express();
 const httpServer = createServer(app);
 
 const PORT = process.env.PORT || 1985;
+const allowedOrigins = (process.env.CLIENT_ORIGINS || process.env.CLIENT_URL || "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+const corsOptions = {
+    origin: allowedOrigins,
+    credentials: true
+};
 
 // SOCKET.IO CONFIGURATION
 const io = new Server(httpServer, {
     cors: {
-        origin: "http://localhost:5173",
+        origin: allowedOrigins,
         methods: ["GET", "POST"],
         credentials: true
     }
@@ -52,10 +60,7 @@ io.on("connection", async (socket) => {
     });
 });
 // MIDDLEWARE
-app.use(cors({
-    origin: "http://localhost:5173",
-    credentials: true
-}));
+app.use(cors(corsOptions));
 
 // Razorpay signatures must be checked against the original raw request body.
 app.post(

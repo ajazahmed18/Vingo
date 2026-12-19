@@ -54,7 +54,9 @@ function SignIn() {
       setErr(
         error.response?.data?.message ||
         error.response?.data?.msg ||
-        "Sign in failed"
+        (error.request
+          ? "Could not reach the server. Check the API URL and deployment CORS settings."
+          : "Sign in failed")
       );
     }
   };
@@ -92,7 +94,9 @@ function SignIn() {
       setErr(
         error.response?.data?.message ||
         error.response?.data?.msg ||
-        "Google sign in failed"
+        (error.request
+          ? "Could not reach the server. Check the API URL and deployment CORS settings."
+          : "Google sign in failed")
       );
     }
   };

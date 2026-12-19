@@ -2,6 +2,17 @@ import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import genToken from "../utils/token.js";
 import { sendOtpEmail } from "../utils/mail.js";
+
+const getAuthCookieOptions = () => {
+    const isProduction = process.env.NODE_ENV === "production";
+    return {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        maxAge: 7 * 24 * 60 * 60 * 1000
+    };
+};
+
 export const signUp = async (req, res) => {
     try{
   const {name, email, password, mobile, role } = req.body
@@ -25,12 +36,7 @@ export const signUp = async (req, res) => {
         authProvider: "local"
     })
     const token = await genToken(user._id)
-    res.cookie("token", token, {
-       secure:false,
-       sameSite: "strict",
-       maxAge: 7 * 24 * 60 * 60 * 1000,
-       httpOnly: true
-    })
+    res.cookie("token", token, getAuthCookieOptions())
     return res.status(201).json({message: "User created successfully", user, token})
 }catch(error){
     console.log(error)
@@ -68,12 +74,7 @@ export const signIn = async (req, res) => {
 
         const token = await genToken(user._id)
 
-        res.cookie("token", token, {
-            secure: false,
-            sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
-            httpOnly: true
-        })
+        res.cookie("token", token, getAuthCookieOptions())
 
         return res.status(200).json({
             message: "User signed in successfully",
@@ -92,7 +93,8 @@ export const signIn = async (req, res) => {
 
 export const signOut = async (req, res) => {
     try{
-        res.clearCookie("token")
+        const { httpOnly, secure, sameSite } = getAuthCookieOptions();
+        res.clearCookie("token", { httpOnly, secure, sameSite })
         return res.status(200).json({message: "User signed out successfully"})
     }catch(error){
         console.log(error)
@@ -173,12 +175,7 @@ export const googleAuth = async (req, res) => {
             })
         }
         const token = await genToken(user._id)
-        res.cookie("token", token, {
-            secure:false,
-            sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
-            httpOnly: true
-        })
+        res.cookie("token", token, getAuthCookieOptions())
         return res.status(200).json({message: "User signed in successfully", user, token})
     }catch(error){
         console.log(error)
