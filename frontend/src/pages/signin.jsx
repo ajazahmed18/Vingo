@@ -90,7 +90,16 @@ function SignIn() {
     } catch (error) {
       console.error("Error signing in with Google:", error);
 
-      // CHANGED: also reads "msg"
+      if (error.code === "auth/unauthorized-domain") {
+        setErr("Add vingo-pink.vercel.app to Firebase Authentication's authorized domains.");
+        return;
+      }
+
+      if (error.code === "auth/operation-not-allowed") {
+        setErr("Enable Google sign-in in Firebase Authentication's sign-in providers.");
+        return;
+      }
+
       setErr(
         error.response?.data?.message ||
         error.response?.data?.msg ||
