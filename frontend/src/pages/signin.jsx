@@ -91,7 +91,7 @@ function SignIn() {
       console.error("Error signing in with Google:", error);
 
       if (error.code === "auth/unauthorized-domain") {
-        setErr("Add vingo-pink.vercel.app to Firebase Authentication's authorized domains.");
+        setErr("Add vingo-food.vercel.app to Firebase Authentication's authorized domains.");
         return;
       }
 

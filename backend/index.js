@@ -23,7 +23,7 @@ const app = express();
 const httpServer = createServer(app);
 
 const PORT = process.env.PORT || 1985;
-const allowedOrigins = (process.env.CLIENT_ORIGINS || process.env.CLIENT_URL || "https://vingo-pink.vercel.app,http://localhost:5173")
+const allowedOrigins = (process.env.CLIENT_ORIGINS || process.env.CLIENT_URL || "https://vingo-food.vercel.app,http://localhost:5173")
     .split(",")
     .map((origin) => origin.trim().replace(/\/$/, ""))
     .filter(Boolean);
