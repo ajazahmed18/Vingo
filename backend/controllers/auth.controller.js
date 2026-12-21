@@ -130,7 +130,7 @@ export const sendOtp = async (req, res) => {
 
         return res.status(200).json({message: "OTP sent successfully"})
     }catch(error){
-        console.error("SEND OTP ERROR:", error.message)
+        console.error("SEND OTP ERROR:", error.response?.data || error.message)
         return res.status(500).json({message: "Could not send the OTP email. Check the backend email settings and try again."})
     } 
 }

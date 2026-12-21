@@ -10,7 +10,7 @@ export const getCurrentUser = async (req, res) => {
         // CHANGED: .select("-password") keeps the password hash out of the response
         const user = await User.findById(userId).select("-password")
         if (!user) {
-            return res.status(400).json({ msg: "user not found" })
+            return res.status(200).json(null)
         }
 
         return res.status(200).json(user)

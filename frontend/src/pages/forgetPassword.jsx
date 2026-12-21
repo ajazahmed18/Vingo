@@ -4,6 +4,19 @@ import { IoMdArrowRoundBack } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
 import { serverUrl } from "../App.jsx";
 
+const getRequestErrorMessage = (error, fallback) => {
+    if (error.response) {
+        return error.response.data?.message || `Server returned error ${error.response.status}.`;
+    }
+    if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+        return "The server took too long to respond. Please try again.";
+    }
+    if (error.request) {
+        return "Could not reach the server. Please try again.";
+    }
+    return fallback;
+};
+
 function ForgetPassword() {
     const [step, setStep] = useState(1);
     const [email, setEmail] = useState("");
@@ -32,11 +45,7 @@ function ForgetPassword() {
             setStep(2);
         } catch (error) {
             console.error("Send OTP failed:", error);
-            setErr(error.response?.data?.message || (error.code === "ECONNABORTED"
-                ? "The server took too long to respond. Please try again."
-                : error.request
-                    ? "Could not reach the server. Please try again."
-                    : "Failed to send OTP."));
+            setErr(getRequestErrorMessage(error, "Failed to send OTP."));
         } finally {
             setIsSubmitting(false);
         }
@@ -59,9 +68,7 @@ function ForgetPassword() {
             setStep(3);
         } catch (error) {
             console.error("OTP verification failed:", error);
-            setErr(error.response?.data?.message || (error.request
-                ? "Could not reach the server. Please try again."
-                : "OTP verification failed."));
+            setErr(getRequestErrorMessage(error, "OTP verification failed."));
         } finally {
             setIsSubmitting(false);
         }
@@ -89,9 +96,7 @@ function ForgetPassword() {
             navigate("/signin");
         } catch (error) {
             console.error("Password reset failed:", error);
-            setErr(error.response?.data?.message || (error.request
-                ? "Could not reach the server. Please try again."
-                : "Password reset failed."));
+            setErr(getRequestErrorMessage(error, "Password reset failed."));
         } finally {
             setIsSubmitting(false);
         }
