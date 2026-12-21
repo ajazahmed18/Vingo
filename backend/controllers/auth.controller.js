@@ -104,8 +104,12 @@ export const signOut = async (req, res) => {
 
 export const sendOtp = async (req, res) => {
     try{
-        const {email} = req.body
-        const user = await User.findOne({email: email})
+        const email = req.body.email?.trim()
+        if (!email) {
+            return res.status(400).json({ message: "Email is required" })
+        }
+
+        const user = await User.findOne({ email })
         if(!user){
             return res.status(400).json({message: "User does not exist"})
         }
@@ -114,11 +118,20 @@ export const sendOtp = async (req, res) => {
         user.otpExpiry = Date.now() + 10 * 60 * 1000 // 10 minutes
         user.isOtpVerified = false
         await user.save()
-        await sendOtpEmail(email, otp)
-        return res.status(200).json({message: "OTP sent successfully", otp})
+
+        try {
+            await sendOtpEmail(email, otp)
+        } catch (mailError) {
+            user.resetOtp = undefined
+            user.otpExpiry = undefined
+            await user.save()
+            throw mailError
+        }
+
+        return res.status(200).json({message: "OTP sent successfully"})
     }catch(error){
-        console.log(error)
-        return res.status(500).json({message: "Send OTP error"})
+        console.error("SEND OTP ERROR:", error.message)
+        return res.status(500).json({message: "Could not send the OTP email. Check the backend email settings and try again."})
     } 
 }
 

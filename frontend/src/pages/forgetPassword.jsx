@@ -11,39 +11,57 @@ function ForgetPassword() {
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [err, setErr] = useState("");
+    const [notice, setNotice] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
 
     const handleSendOtp = async (e) => {
-        e.preventDefault();
+        e?.preventDefault();
+        if (isSubmitting) return;
+
+        setIsSubmitting(true);
+        setErr("");
+        setNotice("");
         try {
-            const result = await axios.post(
+            await axios.post(
                 `${serverUrl}/api/auth/send-otp`,
-                { email },
+                { email: email.trim() },
                 { withCredentials: true }
             );
-            console.log(result.data);
-            setErr("");
+            setNotice("OTP sent. Check your inbox and spam folder.");
             setStep(2);
         } catch (error) {
-            console.log(error);
-            setErr(error.response?.data?.message || "Failed to send OTP");
+            console.error("Send OTP failed:", error);
+            setErr(error.response?.data?.message || (error.request
+                ? "Could not reach the server. Please try again."
+                : "Failed to send OTP."));
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
     const handleVerifyOtp = async (e) => {
         e.preventDefault();
+        if (isSubmitting) return;
+
+        setIsSubmitting(true);
+        setErr("");
+        setNotice("");
         try {
-            const result = await axios.post(
+            await axios.post(
                 `${serverUrl}/api/auth/verify-otp`,
                 { email, otp },
                 { withCredentials: true }
             );
-            console.log(result.data);
-            setErr("");
+            setNotice("OTP verified. Set your new password.");
             setStep(3);
         } catch (error) {
-            console.log(error);
-            setErr(error.response?.data?.message || "OTP verification failed");
+            console.error("OTP verification failed:", error);
+            setErr(error.response?.data?.message || (error.request
+                ? "Could not reach the server. Please try again."
+                : "OTP verification failed."));
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -55,18 +73,25 @@ function ForgetPassword() {
             return;
         }
 
+        if (isSubmitting) return;
+
+        setIsSubmitting(true);
+        setErr("");
+        setNotice("");
         try {
-            const result = await axios.post(
+            await axios.post(
                 `${serverUrl}/api/auth/reset-password`,
                 { email, newPassword },
                 { withCredentials: true }
             );
-            console.log(result.data);
-            setErr("");
             navigate("/signin");
         } catch (error) {
-            console.log(error);
-            setErr(error.response?.data?.message || "Password reset failed");
+            console.error("Password reset failed:", error);
+            setErr(error.response?.data?.message || (error.request
+                ? "Could not reach the server. Please try again."
+                : "Password reset failed."));
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -109,9 +134,10 @@ function ForgetPassword() {
 
                         <button
                             type="submit"
-                            className="w-full font-semibold py-2 rounded-lg transition duration-200 bg-[#ff4d2d] text-white hover:bg-[#e64323] cursor-pointer"
+                            disabled={isSubmitting}
+                            className="w-full font-semibold py-2 rounded-lg transition duration-200 bg-[#ff4d2d] text-white hover:bg-[#e64323] cursor-pointer disabled:opacity-60"
                         >
-                            Send OTP
+                            {isSubmitting ? "Sending OTP..." : "Send OTP"}
                         </button>
                     </form>
                 )}
@@ -133,8 +159,10 @@ function ForgetPassword() {
                                 className="w-full border border-gray-500 rounded-lg px-3 py-2 focus:outline-none"
                                 placeholder="Enter OTP"
                                 value={otp}
-                                onChange={(e) => setOtp(e.target.value)}
+                                onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 4))}
                                 required
+                                inputMode="numeric"
+                                pattern="[0-9]{4}"
                                 minLength={4}
                                 maxLength={4}
                             />
@@ -142,9 +170,18 @@ function ForgetPassword() {
 
                         <button
                             type="submit"
-                            className="w-full font-semibold py-2 rounded-lg transition duration-200 bg-[#ff4d2d] text-white hover:bg-[#e64323] cursor-pointer"
+                            disabled={isSubmitting}
+                            className="w-full font-semibold py-2 rounded-lg transition duration-200 bg-[#ff4d2d] text-white hover:bg-[#e64323] cursor-pointer disabled:opacity-60"
                         >
-                            Verify OTP
+                            {isSubmitting ? "Verifying OTP..." : "Verify OTP"}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleSendOtp()}
+                            disabled={isSubmitting}
+                            className="w-full mt-3 text-[#ff4d2d] disabled:opacity-60"
+                        >
+                            Resend OTP
                         </button>
                     </form>
                 )}
@@ -194,9 +231,10 @@ function ForgetPassword() {
 
                         <button
                             type="submit"
-                            className="w-full font-semibold py-2 rounded-lg transition duration-200 bg-[#ff4d2d] text-white hover:bg-[#e64323] cursor-pointer"
+                            disabled={isSubmitting}
+                            className="w-full font-semibold py-2 rounded-lg transition duration-200 bg-[#ff4d2d] text-white hover:bg-[#e64323] cursor-pointer disabled:opacity-60"
                         >
-                            Reset Password
+                            {isSubmitting ? "Updating password..." : "Reset Password"}
                         </button>
                     </form>
                 )}
@@ -205,6 +243,11 @@ function ForgetPassword() {
                 {err && (
                     <p className="text-red-500 mt-3 text-sm">
                         *{err}
+                    </p>
+                )}
+                {notice && (
+                    <p className="text-green-700 mt-3 text-sm" role="status">
+                        {notice}
                     </p>
                 )}
 

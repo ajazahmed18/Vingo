@@ -13,6 +13,10 @@ const transporter = nodemailer.createTransport({
 });
 
 export const sendOtpEmail = async (to, otp) => {
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+        throw new Error("SMTP_USER and SMTP_PASS must be configured to send OTP emails.");
+    }
+
     await transporter.sendMail({
         from: process.env.SMTP_USER,
         to: to,
