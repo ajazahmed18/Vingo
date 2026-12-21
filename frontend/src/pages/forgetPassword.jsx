@@ -26,15 +26,17 @@ function ForgetPassword() {
             await axios.post(
                 `${serverUrl}/api/auth/send-otp`,
                 { email: email.trim() },
-                { withCredentials: true }
+                { withCredentials: true, timeout: 90_000 }
             );
             setNotice("OTP sent. Check your inbox and spam folder.");
             setStep(2);
         } catch (error) {
             console.error("Send OTP failed:", error);
-            setErr(error.response?.data?.message || (error.request
-                ? "Could not reach the server. Please try again."
-                : "Failed to send OTP."));
+            setErr(error.response?.data?.message || (error.code === "ECONNABORTED"
+                ? "The server took too long to respond. Please try again."
+                : error.request
+                    ? "Could not reach the server. Please try again."
+                    : "Failed to send OTP."));
         } finally {
             setIsSubmitting(false);
         }

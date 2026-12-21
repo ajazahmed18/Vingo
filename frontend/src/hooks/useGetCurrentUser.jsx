@@ -16,7 +16,9 @@ function useGetCurrentUser() {
                 // the controller returns the user directly, so no ".user" here
                 dispatch(setUserData(result.data))
             } catch (error) {
-                console.log(error)
+                if (error.response?.status !== 401) {
+                    console.error("Could not load the current user:", error)
+                }
             }
         }
         fetchUser()

@@ -23,10 +23,15 @@ const app = express();
 const httpServer = createServer(app);
 
 const PORT = process.env.PORT || 1985;
-const allowedOrigins = (process.env.CLIENT_ORIGINS || process.env.CLIENT_URL || "https://vingo-food.vercel.app,http://localhost:5173")
+const configuredOrigins = (process.env.CLIENT_ORIGINS || process.env.CLIENT_URL || "")
     .split(",")
     .map((origin) => origin.trim().replace(/\/$/, ""))
     .filter(Boolean);
+const allowedOrigins = [...new Set([
+    "https://vingo-food.vercel.app",
+    "http://localhost:5173",
+    ...configuredOrigins
+])];
 const corsOptions = {
     origin: allowedOrigins,
     credentials: true
